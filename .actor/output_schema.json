@@ -1,0 +1,13 @@
+{
+  "actorOutputSchemaVersion": 1,
+  "title": "OSS Bounty Aggregator Output",
+  "description": "Deduplicated list of live open-source cash bounties stored in the default dataset.",
+  "properties": {
+    "bounties": {
+      "type": "string",
+      "title": "Bounties Dataset",
+      "description": "JSON items representing normalized open-source bounties.",
+      "template": "{{links.apiDefaultDatasetUrl}}/items"
+    }
+  }
+}
