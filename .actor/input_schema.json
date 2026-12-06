@@ -1,0 +1,50 @@
+{
+  "title": "OSS Bounty Aggregator Input",
+  "type": "object",
+  "schemaVersion": 1,
+  "properties": {
+    "sources": {
+      "title": "Bounty Sources",
+      "type": "array",
+      "description": "Sources to query: github_bounty, algora, opire, lightning, superteam.",
+      "default": ["algora", "opire", "lightning", "github_bounty", "superteam"],
+      "editor": "stringList"
+    },
+    "minUsd": {
+      "title": "Minimum Reward (USD)",
+      "type": "number",
+      "default": 1,
+      "minimum": 0,
+      "editor": "number"
+    },
+    "maxUsd": {
+      "title": "Maximum Reward (USD)",
+      "type": "number",
+      "default": 5000,
+      "minimum": 1,
+      "editor": "number"
+    },
+    "languages": {
+      "title": "Filter Languages (Optional)",
+      "type": "array",
+      "description": "Optional list of languages (e.g. Python, TypeScript, Go).",
+      "default": [],
+      "editor": "stringList"
+    },
+    "maxItems": {
+      "title": "Max Items",
+      "type": "integer",
+      "default": 40,
+      "minimum": 1,
+      "maximum": 200,
+      "editor": "number"
+    },
+    "githubToken": {
+      "title": "Optional GitHub Token (Higher Rate Limits)",
+      "type": "string",
+      "description": "Optional GitHub PAT for higher GitHub Search API quotas.",
+      "isSecret": true,
+      "editor": "textfield"
+    }
+  }
+}

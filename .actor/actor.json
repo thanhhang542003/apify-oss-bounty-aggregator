@@ -1,0 +1,10 @@
+{
+  "actorSpecification": 1,
+  "name": "oss-bounty-aggregator",
+  "title": "Open-Source Micro-Bounty & Paid Issue Aggregator",
+  "description": "Aggregates live open-source cash bounties across GitHub Bounties, Algora, Opire, Lightning Bounties, and Superteam Earn into one deduplicated, spam-filtered JSON dataset with normalized USD rewards.",
+  "version": "1.0",
+  "input": "./input_schema.json",
+  "dockerfile": "../Dockerfile",
+  "buildTag": "latest"
+}
