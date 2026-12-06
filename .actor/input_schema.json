@@ -12,14 +12,16 @@
     },
     "minUsd": {
       "title": "Minimum Reward (USD)",
-      "type": "number",
+      "type": "integer",
+      "description": "Minimum normalized bounty reward in USD to include.",
       "default": 1,
       "minimum": 0,
       "editor": "number"
     },
     "maxUsd": {
       "title": "Maximum Reward (USD)",
-      "type": "number",
+      "type": "integer",
+      "description": "Maximum normalized bounty reward in USD to include.",
       "default": 5000,
       "minimum": 1,
       "editor": "number"
@@ -34,6 +36,7 @@
     "maxItems": {
       "title": "Max Items",
       "type": "integer",
+      "description": "Maximum number of deduplicated bounty items to return (1-200).",
       "default": 40,
       "minimum": 1,
       "maximum": 200,
