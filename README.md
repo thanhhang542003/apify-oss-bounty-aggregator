@@ -54,18 +54,18 @@ Each row in the default dataset follows this normalized JSON schema:
 
 ```json
 {
-  "id": "opire:clx9k2a1b0001",
+  "id": "opire:example-org/example-repo#142",
   "source": "opire",
   "title": "Fix TypeScript parser edge case for nested generics",
   "url": "https://github.com/example-org/example-repo/issues/142",
   "repo": "example-org/example-repo",
-  "rewardUsd": 50.0,
-  "rewardRaw": "50 USD",
+  "amountUsd": 50.0,
   "currency": "USD",
-  "escrowed": true,
-  "languages": ["TypeScript"],
+  "labels": ["TypeScript"],
+  "createdAt": "2026-12-23T18:00:00Z",
   "deadline": "",
-  "fetchedAt": "2026-12-23T18:00:00Z"
+  "comments": 2,
+  "isAgentEligible": true
 }
 ```
 
@@ -84,8 +84,15 @@ run = client.actor("toanhang0504/oss-bounty-aggregator").call(run_input={
     "maxItems": 25,
 })
 for item in client.dataset(run["defaultDatasetId"]).iterate_items():
-    print(f"${item['rewardUsd']} [{item['source']}] {item['title']} -> {item['url']}")
+    print(f"${item['amountUsd']} [{item['source']}] {item['title']} -> {item['url']}")
 ```
+
+---
+
+## FAQ & Troubleshooting
+- **Why did Opire or Lightning return fewer items than expected?** Both sources are queried directly first (`api.opire.dev/rewards` and `app.lightningbounties.com`) to return only currently open, unclaimed bounties. Use `minUsd: 0` if you want unparsed entries included.
+- **GitHub Search returned fewer results?** GitHub caps unauthenticated Search API calls to 10 req/min on shared IPs. Pass an optional `githubToken` for higher quotas.
+- **Are duplicate bounties across feeds removed?** Yes — items are deduplicated by canonical issue/listing URL before sorting by `amountUsd` descending.
 
 ### AI Agent / MCP Server Integration
 Connect this Actor directly to Claude Desktop, Cursor, or agent workflows:

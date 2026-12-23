@@ -1,0 +1,82 @@
+{
+  "actorSpecification": 1,
+  "fields": {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "type": "object",
+    "additionalProperties": true,
+    "properties": {
+      "id": {
+        "type": "string",
+        "description": "Unique deduplicated bounty identifier."
+      },
+      "source": {
+        "type": "string",
+        "description": "Bounty platform source (opire, lightning, superteam, algora, github_bounty)."
+      },
+      "title": {
+        "type": "string",
+        "description": "Bounty issue or listing title."
+      },
+      "url": {
+        "type": "string",
+        "description": "Direct link to the GitHub issue or bounty listing."
+      },
+      "repo": {
+        "type": "string",
+        "description": "Repository slug (owner/repo) or Superteam listing slug."
+      },
+      "amountUsd": {
+        "type": "number",
+        "description": "Normalized bounty reward value in USD."
+      },
+      "currency": {
+        "type": "string",
+        "description": "Original reward currency (USD, USDC, SOL, sats)."
+      },
+      "labels": {
+        "type": "array",
+        "description": "Issue labels, reward tags, or agent access metadata."
+      },
+      "comments": {
+        "type": "integer",
+        "description": "Number of comments or competing submissions."
+      },
+      "deadline": {
+        "type": "string",
+        "description": "Listing deadline in ISO 8601 format when available."
+      },
+      "isAgentEligible": {
+        "type": "boolean",
+        "description": "Whether the bounty permits autonomous AI agent participation."
+      }
+    }
+  },
+  "views": {
+    "overview": {
+      "title": "Live Cash Bounties Overview",
+      "transformation": {
+        "fields": [
+          "source",
+          "amountUsd",
+          "currency",
+          "repo",
+          "title",
+          "url",
+          "isAgentEligible"
+        ]
+      },
+      "display": {
+        "component": "table",
+        "properties": {
+          "source": { "label": "Source", "format": "text" },
+          "amountUsd": { "label": "Reward (USD)", "format": "number" },
+          "currency": { "label": "Currency", "format": "text" },
+          "repo": { "label": "Repo / Slug", "format": "text" },
+          "title": { "label": "Title", "format": "text" },
+          "url": { "label": "Link", "format": "link" },
+          "isAgentEligible": { "label": "Agent OK", "format": "text" }
+        }
+      }
+    }
+  }
+}

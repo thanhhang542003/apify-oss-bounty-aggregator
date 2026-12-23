@@ -8,6 +8,7 @@
   "dockerfile": "../Dockerfile",
   "buildTag": "latest",
   "output": "./output_schema.json",
+  "storages": { "dataset": "./dataset_schema.json" },
   "categories": ["DEVELOPER_TOOLS", "AUTOMATION", "AI"],
   "seoTitle": "Open-Source Bounty Aggregator API (GitHub, Opire, Superteam) | Apify",
   "seoDescription": "Scrape and normalize live open-source cash bounties across GitHub, Algora, Opire, Lightning & Superteam into clean USD JSON. $1.00 per 1,000 bounties."
