@@ -7,14 +7,16 @@
       "title": "Bounty Sources",
       "type": "array",
       "description": "Sources to query: github_bounty, algora, opire, lightning, superteam.",
-      "default": ["algora", "opire", "lightning", "github_bounty", "superteam"],
+      "default": ["opire", "superteam", "lightning", "algora", "github_bounty"],
+      "prefill": ["opire", "superteam", "lightning"],
       "editor": "stringList"
     },
     "minUsd": {
       "title": "Minimum Reward (USD)",
       "type": "integer",
       "description": "Minimum normalized bounty reward in USD to include.",
-      "default": 1,
+      "default": 5,
+      "prefill": 5,
       "minimum": 0,
       "editor": "number"
     },
@@ -23,6 +25,7 @@
       "type": "integer",
       "description": "Maximum normalized bounty reward in USD to include.",
       "default": 5000,
+      "prefill": 1000,
       "minimum": 1,
       "editor": "number"
     },
@@ -31,6 +34,7 @@
       "type": "array",
       "description": "Optional list of languages (e.g. Python, TypeScript, Go).",
       "default": [],
+      "prefill": [],
       "editor": "stringList"
     },
     "maxItems": {
@@ -38,6 +42,7 @@
       "type": "integer",
       "description": "Maximum number of deduplicated bounty items to return (1-200).",
       "default": 40,
+      "prefill": 25,
       "minimum": 1,
       "maximum": 200,
       "editor": "number"

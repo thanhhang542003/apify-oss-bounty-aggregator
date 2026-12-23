@@ -1,11 +1,14 @@
 {
   "actorSpecification": 1,
   "name": "oss-bounty-aggregator",
-  "title": "Open-Source Micro-Bounty & Paid Issue Aggregator",
-  "description": "Aggregates live open-source cash bounties across GitHub Bounties, Algora, Opire, Lightning Bounties, and Superteam Earn into one deduplicated, spam-filtered JSON dataset with normalized USD rewards.",
-  "version": "1.0",
+  "title": "Open-Source Micro-Bounty & Paid Issue Aggregator (Live JSON Feed)",
+  "description": "Aggregate live funded open-source cash bounties from GitHub Bounties, Algora, Opire, Lightning Bounties, and Superteam Earn into one deduplicated, spam-filtered JSON dataset with normalized USD rewards and title-first reward parsing.",
+  "version": "1.1",
   "input": "./input_schema.json",
   "dockerfile": "../Dockerfile",
   "buildTag": "latest",
-  "output": "./output_schema.json"
+  "output": "./output_schema.json",
+  "categories": ["DEVELOPER_TOOLS", "AUTOMATION", "AI"],
+  "seoTitle": "Open-Source Bounty Aggregator API (GitHub, Opire, Superteam) | Apify",
+  "seoDescription": "Scrape and normalize live open-source cash bounties across GitHub, Algora, Opire, Lightning & Superteam into clean USD JSON. $1.00 per 1,000 bounties."
 }
