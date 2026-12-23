@@ -20,7 +20,8 @@ BUG_CLAIM_RE = re.compile(
 
 
 def extract_usd_amount(text: str) -> float:
-    txt = text or ""
+    # Strip URLs so encoded query strings like %20USDC never parse as $20
+    txt = re.sub(r"https?://\S+", " ", text or "")
     vals: list[float] = []
     patterns = [
         (r"(?:\$|US\$)\s*([0-9]{1,5}(?:,[0-9]{3})*(?:\.[0-9]{1,2})?)", 1.0),
@@ -148,6 +149,109 @@ def fetch_superteam_public() -> list[dict[str, Any]]:
     return out
 
 
+_LIGHTNING_SSR_RE = re.compile(
+    r'"html_url":"(https://github\.com/([^/"]+/[^/"]+)/issues/(\d+))",'
+    r'"is_closed":(true|false),"winner_id":(null|"[^"]+"),"claimed_at":(null|"[^"]+")'
+    r'.*?"total_reward_sats":(\d+),"unlocked_total_rewards":(\d+),"unexpired_total_rewards":(\d+)',
+    re.S,
+)
+
+
+def parse_opire_rows(rows: Any) -> list[dict[str, Any]]:
+    out: list[dict[str, Any]] = []
+    for row in (rows if isinstance(rows, list) else []):
+        if not isinstance(row, dict):
+            continue
+        url = (row.get("url") or "").strip()
+        m = re.match(r"https?://github\.com/([^/]+/[^/]+)/issues/(\d+)", url)
+        if not m or row.get("claimerUsers"):
+            continue
+        price = row.get("pendingPrice") or {}
+        val = float(price.get("value") or 0)
+        unit = (price.get("unit") or "USD_CENT").upper()
+        usd = round(val / 100.0 if "CENT" in unit else val, 2)
+        if usd <= 0:
+            continue
+        out.append({
+            "id": f"opire:{m.group(1)}#{m.group(2)}",
+            "source": "opire",
+            "title": (row.get("title") or "").strip(),
+            "url": url,
+            "repo": m.group(1),
+            "amountUsd": usd,
+            "currency": "USD",
+            "labels": list(row.get("programmingLanguages") or []),
+            "createdAt": row.get("createdAt") or "",
+            "deadline": "",
+            "comments": len(row.get("tryingUsers") or []),
+            "isAgentEligible": True,
+        })
+    return out
+
+
+def fetch_opire_direct() -> list[dict[str, Any]]:
+    try:
+        rows = _get_json("https://api.opire.dev/rewards", headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+        return parse_opire_rows(rows)
+    except Exception:
+        return []
+
+
+def parse_lightning_rsc_html(html: str, btc_usd: float = 90000.0) -> list[dict[str, Any]]:
+    parts: list[str] = []
+    for raw in re.findall(r'self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)', html or "", re.S):
+        try:
+            parts.append(json.loads(raw))
+        except Exception:
+            pass
+    blob = "".join(parts) if parts else (html or "")
+    out: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+    for m in _LIGHTNING_SSR_RE.finditer(blob):
+        url, repo, num_s, is_closed, winner, claimed, _tot, _unl, unexp_s = m.groups()
+        if url in seen_urls or is_closed != "false" or winner != "null" or claimed != "null":
+            continue
+        unexp_sats = int(unexp_s)
+        if unexp_sats < 1000:
+            continue
+        seen_urls.add(url)
+        obj_start = max(0, blob.rfind('{"id":', 0, m.start()))
+        win = blob[obj_start : m.start()]
+        title = ""
+        m_titles = re.findall(r'"title":("(?:[^"\\]|\\.)*")', win)
+        if m_titles:
+            try:
+                title = json.loads(m_titles[-1])[:240]
+            except Exception:
+                title = ""
+        usd = round(unexp_sats * btc_usd / 100_000_000.0, 2)
+        out.append({
+            "id": f"lightning:{repo}#{num_s}",
+            "source": "lightning",
+            "title": title,
+            "url": url,
+            "repo": repo,
+            "amountUsd": usd,
+            "currency": "sats",
+            "labels": [f"{unexp_sats} sats"],
+            "createdAt": "",
+            "deadline": "",
+            "comments": 0,
+            "isAgentEligible": True,
+        })
+    return out
+
+
+def fetch_lightning_direct(btc_usd: float = 90000.0) -> list[dict[str, Any]]:
+    try:
+        req = urllib.request.Request("https://app.lightningbounties.com/", headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            html = r.read().decode("utf-8", errors="replace")
+        return parse_lightning_rsc_html(html, btc_usd=btc_usd)
+    except Exception:
+        return []
+
+
 def run_aggregator_job(actor_input: dict[str, Any]) -> list[dict[str, Any]]:
     sources = [str(s).lower() for s in (actor_input.get("sources") or ["algora", "opire", "lightning", "github_bounty", "superteam"])]
     min_usd = float(actor_input.get("minUsd", 1))
@@ -160,9 +264,11 @@ def run_aggregator_job(actor_input: dict[str, Any]) -> list[dict[str, Any]]:
     if "algora" in sources:
         raw.extend(fetch_github_source("is:issue is:open commenter:algora-pbc", "algora", gh_tok, 15))
     if "opire" in sources:
-        raw.extend(fetch_github_source('is:issue is:open "opire.dev"', "opire", gh_tok, 15))
+        op_direct = fetch_opire_direct()
+        raw.extend(op_direct if op_direct else fetch_github_source('is:issue is:open "opire.dev"', "opire", gh_tok, 15))
     if "lightning" in sources:
-        raw.extend(fetch_github_source("lightningbounties state:open type:issue", "lightning", gh_tok, 15))
+        lb_direct = fetch_lightning_direct()
+        raw.extend(lb_direct if lb_direct else fetch_github_source("lightningbounties state:open type:issue", "lightning", gh_tok, 15))
     if "github_bounty" in sources:
         if langs:
             for lg in langs[:3]:
